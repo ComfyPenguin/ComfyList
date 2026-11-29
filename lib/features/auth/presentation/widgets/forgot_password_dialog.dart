@@ -8,6 +8,7 @@ import '../../../../shared/core/theme/app_theme.dart';
 import '../../../../shared/core/theme/app_typography.dart';
 import '../../../../shared/ui/buttons/primary_button.dart';
 import '../../../../shared/ui/inputs/app_text_field.dart';
+import '../../../../shared/ui/navigation/keyboard_back_scope.dart';
 import '../../domain/entities/email_policy.dart';
 import '../providers/auth_provider.dart';
 
@@ -24,7 +25,9 @@ class ForgotPasswordDialog extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, {String? initialEmail}) {
     return showDialog<void>(
       context: context,
-      builder: (_) => ForgotPasswordDialog(initialEmail: initialEmail),
+      builder: (_) => KeyboardBackScope(
+        child: ForgotPasswordDialog(initialEmail: initialEmail),
+      ),
     );
   }
 
@@ -99,7 +102,7 @@ class _ForgotPasswordDialogState extends ConsumerState<ForgotPasswordDialog> {
             width: AppStroke.hairline,
           ),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           child: _status == _Status.success
               ? _SuccessView(onClose: () => Navigator.of(context).pop())

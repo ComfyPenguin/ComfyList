@@ -17,6 +17,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../dialogs/confirm_action_dialog.dart';
 import 'app_bottom_bar.dart';
+import 'keyboard_back_scope.dart';
 
 /// Notifier que gestiona si un bottom sheet de detalle está abierto.
 /// Cuando está activo, el AppShell oculta la BottomBar para que no se
@@ -167,6 +168,7 @@ class AppShell extends ConsumerWidget {
                           ),
                           tooltip: 'Volver',
                           onPressed: () {
+                            if (KeyboardBackScope.dismissIfVisible(context, ref)) return;
                             // En creación/edición volvemos a la pantalla que
                             // nos abrió (la lista o el listado de listas).
                             if (layout.isEditScreen && context.canPop()) {

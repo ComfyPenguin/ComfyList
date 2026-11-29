@@ -8,16 +8,54 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
+    private var keyboardObserver: View? = null
+
+    private fun removeKeyboardObserver() {
+        keyboardObserver?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        keyboardObserver = null
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        removeKeyboardObserver()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "comfy_list/ime_visibility")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    removeKeyboardObserver()
+                    // Una vista aparte observa los insets sin sustituir el listener de Flutter.
+                    val observer = View(this@MainActivity)
+                    var previous: Boolean? = null
+                    ViewCompat.setOnApplyWindowInsetsListener(observer) { _, insets ->
+                        val visible = insets.isVisible(WindowInsetsCompat.Type.ime())
+                        if (visible != previous) events.success(visible)
+                        previous = visible
+                        insets
+                    }
+                    keyboardObserver = observer
+                    findViewById<ViewGroup>(android.R.id.content).addView(observer, 0, 0)
+                    ViewCompat.requestApplyInsets(observer)
+                }
+
+                override fun onCancel(arguments: Any?) = removeKeyboardObserver()
+            })
 
         // Las pantallas de acceso piden blindar la pantalla: sin capturas y sin
         // miniatura en el conmutador de apps mientras se escribe la contraseña.
