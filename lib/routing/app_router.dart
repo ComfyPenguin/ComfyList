@@ -22,6 +22,7 @@ import '../features/todos/presentation/screens/todo_edit_screen.dart';
 import '../features/todos/presentation/screens/todos_screen.dart';
 import '../shared/core/theme/app_theme.dart';
 import '../shared/ui/navigation/app_shell.dart';
+import '../shared/ui/navigation/keyboard_back_scope.dart';
 import '../shared/ui/secure_screen.dart';
 import 'routes.dart';
 
@@ -43,7 +44,7 @@ class _AppStateListenable extends ChangeNotifier {
 /// Página sin animación de transición. Todas las navegaciones son instantáneas.
 Page<void> _instantPage(Widget child) {
   return CustomTransitionPage<void>(
-    child: child,
+    child: KeyboardBackScope(child: child),
     transitionDuration: Duration.zero,
     reverseTransitionDuration: Duration.zero,
     transitionsBuilder: (_, _, _, child) => child,

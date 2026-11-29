@@ -305,7 +305,7 @@ class _RevealSlide extends StatelessWidget {
               child: Padding(
                 // Espaciado que antes daba el SizedBox entre campos.
                 padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: child,
+                child: ExcludeFocus(excluding: !visible, child: child),
               ),
             ),
           ),

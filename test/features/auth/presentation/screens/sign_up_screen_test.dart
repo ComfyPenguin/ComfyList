@@ -60,6 +60,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
+  testWidgets('solo los campos revelados admiten foco', (tester) async {
+    await pumpScreen(tester);
+    final fields = find.byType(EditableText);
+    FocusNode focusAt(int index) =>
+        tester.widget<EditableText>(fields.at(index)).focusNode;
+
+    await tester.showKeyboard(fields.first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focusAt(1).canRequestFocus, isFalse);
+    expect(focusAt(2).canRequestFocus, isFalse);
+
+    await tester.enterText(fields.first, 'ana@correo.com');
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    expect(focusAt(1).hasPrimaryFocus, isTrue);
+    expect(focusAt(2).canRequestFocus, isFalse);
+
+    await tester.enterText(fields.at(1), 'abc12345');
+    await tester.pumpAndSettle();
+    expect(focusAt(2).canRequestFocus, isTrue);
+
+    await tester.enterText(fields.first, '');
+    await tester.pumpAndSettle();
+    expect(focusAt(1).canRequestFocus, isFalse);
+    expect(focusAt(2).canRequestFocus, isFalse);
+  });
+
   testWidgets('los requisitos se van marcando mientras se escribe', (
     tester,
   ) async {
