@@ -32,3 +32,6 @@ App de TODOs y citas multiplataforma con sincronización vía Firebase. Tus list
 
 Android es la plataforma principal (fase 1). Web y escritorio están en camino; Google Sign-In, por ahora, solo en Android.
 
+---
+
+Más proyectos y contacto en [andypr.dev](https://andypr.dev).
